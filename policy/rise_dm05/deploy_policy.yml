@@ -1,0 +1,26 @@
+# Basic experiment configuration (keep unchanged)
+policy_name: null
+task_name: null
+task_config: null
+ckpt_setting: null
+seed: null
+instruction_type: unseen
+
+# RISE-specific parameters
+# train_config_name: name registered in dm05 training/config.py
+#   e.g. Policy_dm05_dex_robotwin_adjust_bottle
+#        Policy_dm05_dex_robotwin_clean_all
+train_config_name: null
+
+# Absolute path to the checkpoint step directory,
+# e.g. /path/to/checkpoints/Policy_dm05_dex_robotwin_adjust_bottle/exp/400
+checkpoint_dir: null
+
+# Number of actions to execute per inference call (must be <= model.chunk_size=50)
+dm05_step: 50
+
+# Euler diffusion steps for DM05 action sampling
+diffusion_steps: 10
+
+# PyTorch device; "cuda" uses the GPU selected by CUDA_VISIBLE_DEVICES
+pytorch_device: cuda
