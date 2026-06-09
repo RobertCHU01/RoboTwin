@@ -130,6 +130,16 @@ def get_embodiment_config(robot_file):
         embodiment_args = yaml.load(f.read(), Loader=yaml.FullLoader)
     return embodiment_args
 
+
+def _finalize_eval_video(eval_video_path, episode_id: int, success: bool) -> None:
+    """Rename episode{N}.mp4 -> episode{N}_success.mp4 or episode{N}_fail.mp4."""
+    suffix = "success" if success else "fail"
+    src = os.path.join(eval_video_path, f"episode{episode_id}.mp4")
+    dst = os.path.join(eval_video_path, f"episode{episode_id}_{suffix}.mp4")
+    if os.path.isfile(src):
+        os.rename(src, dst)
+
+
 class ModelClient:
     def __init__(self, host='localhost', port=9999, timeout=30):
         self.host = host
@@ -468,6 +478,7 @@ def eval_policy(task_name,
         # task_total_reward += TASK_ENV.episode_score
         if TASK_ENV.eval_video_path is not None:
             TASK_ENV._del_eval_video_ffmpeg()
+            _finalize_eval_video(TASK_ENV.eval_video_path, TASK_ENV.test_num, succ)
 
         if succ:
             TASK_ENV.suc += 1

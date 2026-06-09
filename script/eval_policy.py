@@ -61,6 +61,15 @@ def get_embodiment_config(robot_file):
     return embodiment_args
 
 
+def _finalize_eval_video(eval_video_path, episode_id: int, success: bool) -> None:
+    """Rename episode{N}.mp4 -> episode{N}_success.mp4 or episode{N}_fail.mp4."""
+    suffix = "success" if success else "fail"
+    src = os.path.join(eval_video_path, f"episode{episode_id}.mp4")
+    dst = os.path.join(eval_video_path, f"episode{episode_id}_{suffix}.mp4")
+    if os.path.isfile(src):
+        os.rename(src, dst)
+
+
 def main(usr_args):
     current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     task_name = usr_args["task_name"]
@@ -237,10 +246,10 @@ def eval_policy(task_name,
                 args["render_freq"] = render_freq
                 continue
             except Exception as e:
-                # stack_trace = traceback.format_exc()
-                # print(" -------------")
-                # print("Error: ", e)
-                # print(" -------------")
+                stack_trace = traceback.format_exc()
+                print(" -------------")
+                print("Error: ", e)
+                print(" -------------")
                 TASK_ENV.close_env()
                 now_seed += 1
                 args["render_freq"] = render_freq
@@ -303,6 +312,7 @@ def eval_policy(task_name,
         # task_total_reward += TASK_ENV.episode_score
         if TASK_ENV.eval_video_path is not None:
             TASK_ENV._del_eval_video_ffmpeg()
+            _finalize_eval_video(TASK_ENV.eval_video_path, TASK_ENV.test_num, succ)
 
         if succ:
             TASK_ENV.suc += 1
